@@ -51,7 +51,7 @@ jobs:
 
       - name: Prepare Laravel
         run: |
-          cp .env.example .env
+          printf '%s\n' 'APP_ENV=testing' 'APP_KEY=' > .env
           php artisan key:generate --no-interaction
 
       - name: Lint PHP

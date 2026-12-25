@@ -8,8 +8,15 @@ Cần PHP 8.3 trở lên, Composer 2 và extension `pdo_pgsql` với libpq 14 tr
 
 ```powershell
 composer install
-Copy-Item .env.example .env
-php artisan key:generate
+if (-not (Test-Path -LiteralPath .env)) {
+    @(
+        'APP_ENV=local'
+        'APP_KEY='
+        'APP_URL=http://127.0.0.1:8000'
+        'CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173'
+    ) | Set-Content -LiteralPath .env -Encoding ascii
+    php artisan key:generate
+}
 ```
 
 ## Kết nối Neon
