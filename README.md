@@ -34,11 +34,48 @@ Trong `.env` của `clients`, đặt `VITE_API_BASE_URL=http://127.0.0.1:8000/ap
 
 | Endpoint | Kết quả |
 | --- | --- |
+| `POST /api/auth/register` | Tạo tài khoản bằng họ tên, email, số điện thoại và mật khẩu. |
 | `GET /api/events` | Mảng sự kiện theo thứ tự thời gian bắt đầu. |
 | `GET /api/events/{slug}` | Chi tiết một sự kiện hoặc HTTP `404`. |
 | `GET /up` | Trạng thái khởi động của Laravel. |
 
 Ví dụ mở `http://127.0.0.1:8000/api/events/dem-nhac-ben-song` để xem JSON của sự kiện. API dùng slug làm `id` công khai. Trường `startsAt` là ISO 8601 theo UTC và `price` là số nguyên VND, với `0` biểu thị miễn phí.
+
+## API đăng ký tài khoản
+
+Sau khi chạy migration và khởi động Laravel, gửi yêu cầu sau bằng Postman.
+
+```http
+POST http://127.0.0.1:8000/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Nguyễn Minh Anh",
+  "email": "minh.anh@example.com",
+  "phone": "0901234567",
+  "password": "VeNhanh2026!"
+}
+```
+
+Ví dụ phản hồi `201 Created`.
+
+```json
+{
+  "user": {
+    "id": 1,
+    "name": "Nguyễn Minh Anh",
+    "email": "minh.anh@example.com",
+    "phone": "0901234567"
+  }
+}
+```
+
+- `name` dài 2–255 ký tự. `email` được lưu bằng chữ thường và phải duy nhất.
+- `phone` là chuỗi gồm 9–15 chữ số, có thể bắt đầu bằng dấu `+`. API loại bỏ dấu cách, dấu chấm, dấu gạch nối và dấu ngoặc trước khi lưu.
+- `password` có tối thiểu 8 ký tự và tối đa 72 byte. [Giới hạn mật khẩu bcrypt](https://www.php.net/manual/en/function.password-hash.php)
+- HTTP `422` trả lỗi theo trường trong `errors`, gồm cả trường hợp email đã đăng ký.
+- HTTP `429` được trả khi vượt 5 yêu cầu đăng ký mỗi phút từ cùng IP.
 
 ## Bắt đầu sửa ở đâu
 

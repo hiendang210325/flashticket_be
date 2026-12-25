@@ -7,6 +7,11 @@ use Pdo\Mysql;
 $databaseUrl = env('DB_URL');
 $neonPooledUrl = env('DATABASE_URL');
 $neonDirectUrl = env('DATABASE_URL_UNPOOLED');
+$postgresUrl = $databaseUrl ?: $neonPooledUrl ?: $neonDirectUrl;
+$postgresHost = $postgresUrl ? parse_url($postgresUrl, PHP_URL_HOST) : env('DB_HOST', '127.0.0.1');
+$usesNeonPooler = is_string($postgresHost)
+    && str_contains($postgresHost, '-pooler.')
+    && str_ends_with($postgresHost, '.neon.tech');
 
 return [
 
@@ -91,7 +96,7 @@ return [
 
         'pgsql' => [
             'driver' => 'pgsql',
-            'url' => $databaseUrl ?: $neonPooledUrl ?: $neonDirectUrl,
+            'url' => $postgresUrl,
             'direct' => ! $databaseUrl && $neonPooledUrl && $neonDirectUrl
                 ? (new ConfigurationUrlParser)->parseConfiguration($neonDirectUrl)
                 : [],
@@ -105,6 +110,10 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'require'),
+            // Send bound parameters without named prepared statements on the Neon pooler.
+            'options' => $usesNeonPooler && extension_loaded('pdo_pgsql')
+                ? [PDO::PGSQL_ATTR_DISABLE_PREPARES => true]
+                : [],
         ],
 
         'sqlsrv' => [
